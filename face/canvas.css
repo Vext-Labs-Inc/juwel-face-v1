@@ -1,0 +1,433 @@
+/* Artifact canvas — Porcelain · Juwel Product Design
+   Pair with Face canvas behavior (doc|code|board)
+*/
+:root {
+  --pf-paper: #f7f7f8;
+  --pf-surface: #ffffff;
+  --pf-surface-2: #f2f2f4;
+  --pf-ink: #17181a;
+  --pf-ink-2: rgba(23, 24, 26, 0.62);
+  --pf-ink-3: rgba(23, 24, 26, 0.45);
+  --pf-line: rgba(23, 24, 26, 0.1);
+  --pf-topaz: #8e7cff;
+  --pf-topaz-soft: #f4f2ff;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-full: 999px;
+  --dur-2: 0.26s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.artifact-canvas {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--pf-paper);
+  border: 1px solid var(--pf-line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  /* container so the editor can stack its sidebar when the canvas is narrow,
+     whatever the viewport (sheet overlay or slim split column) */
+  container-type: inline-size;
+}
+.artifact-canvas.split {
+  flex: 1;
+  min-width: 280px;
+}
+.artifact-canvas.sheet {
+  position: fixed;
+  inset: auto 12px 96px 12px;
+  max-height: min(70vh, 640px);
+  z-index: 35;
+  box-shadow: 0 18px 48px rgba(23, 24, 26, 0.12);
+  backdrop-filter: blur(16px);
+}
+
+.artifact-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pf-line);
+  background: color-mix(in srgb, var(--pf-surface) 90%, transparent);
+}
+.artifact-tabs { display: flex; gap: 4px; }
+.artifact-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pf-ink-2);
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  min-height: 32px;
+}
+.artifact-tab[aria-selected="true"],
+.artifact-tab[data-artifact-type][aria-selected="true"] {
+  background: var(--pf-ink);
+  color: var(--pf-paper);
+}
+.artifact-tab:hover:not([aria-selected="true"]) {
+  background: var(--pf-surface-2);
+  color: var(--pf-ink);
+}
+
+.artifact-stage {
+  flex: 1;
+  min-height: 200px;
+  padding: 16px;
+  overflow: auto;
+  background: var(--pf-surface);
+}
+.artifact-title {
+  width: 100%;
+  border: 0;
+  font: 600 18px/1.3 system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--pf-ink);
+  margin-bottom: 10px;
+  background: transparent;
+}
+.artifact-title:focus { outline: none; }
+.artifact-body {
+  width: 100%;
+  min-height: 180px;
+  border: 0;
+  resize: vertical;
+  font: 14px/1.5 system-ui, ui-monospace, monospace;
+  color: var(--pf-ink);
+  background: transparent;
+}
+.artifact-body:focus { outline: none; }
+.artifact-body[data-artifact-type="doc"] { font-family: system-ui, sans-serif; }
+.artifact-body[data-artifact-type="code"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+.artifact-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 28px 8px;
+  color: var(--pf-ink-2);
+}
+.artifact-empty h2 {
+  margin: 0;
+  font: 600 16px/1.3 system-ui, sans-serif;
+  color: var(--pf-ink);
+  letter-spacing: -0.02em;
+}
+.artifact-empty p { margin: 0; font: 13px/1.45 system-ui, sans-serif; max-width: 36ch; }
+.artifact-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.artifact-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--pf-line);
+  background: var(--pf-paper);
+}
+.artifact-actions .sheet-button { margin: 0; }
+
+/* Porcelain reveal — the flagship first-run moment: the canvas eases up 8px
+   into place on the φ262 token (--ease-out), the stage content follows ~60ms
+   later. Class-driven only (style-src 'self' — no inline motion). Replays on
+   every open because the selector stops matching while body.canvas-open is off. */
+@keyframes canvas-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.canvas-open .artifact-canvas { animation: canvas-enter 262ms var(--ease-out) both; }
+body.canvas-open .artifact-canvas .canvas-stage { animation: canvas-enter 262ms var(--ease-out) 60ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact-canvas.sheet { transition: none; }
+  body.canvas-open .artifact-canvas,
+  body.canvas-open .artifact-canvas .canvas-stage { animation: none; }
+}
+
+/* Face canvas interior — markup namespace (.canvas-*), per the canvas patch spec
+   φ spacing 8/12/20/34 · porcelain surfaces · LOCAL */
+
+/* — shell chrome — */
+#canvas-close, .canvas-close {
+  align-self: flex-end;
+  margin: 8px 12px 0;
+  border: 1px solid var(--pf-line);
+  background: var(--pf-surface);
+  color: var(--pf-ink-2);
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  min-height: 32px;
+}
+#canvas-close:hover, .canvas-close:hover { color: var(--pf-ink); background: var(--pf-surface-2); }
+/* body flag while canvas is open — the toggle reads as active */
+body.canvas-open [data-canvas-toggle] { color: var(--pf-ink); }
+.canvas-eyebrow {
+  margin: 8px 20px 0;
+  font: 600 10px/1.4 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pf-ink-3);
+}
+.canvas-title {
+  margin: 4px 20px 0;
+  font: 600 18px/1.3 system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--pf-ink);
+}
+.canvas-lede {
+  margin: 4px 20px 12px;
+  font: 13px/1.45 system-ui, sans-serif;
+  color: var(--pf-ink-2);
+  max-width: 44ch;
+}
+
+/* — toolbar — */
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 20px;
+  border-top: 1px solid var(--pf-line);
+  border-bottom: 1px solid var(--pf-line);
+  background: var(--pf-surface);
+}
+.canvas-type-tabs { display: flex; gap: 4px; }
+.canvas-type-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pf-ink-2);
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  min-height: 32px;
+}
+.canvas-type-tab[aria-selected="true"] { background: var(--pf-ink); color: var(--pf-paper); }
+.canvas-type-tab:hover:not([aria-selected="true"]) { background: var(--pf-surface-2); color: var(--pf-ink); }
+.canvas-new-menu { position: relative; }
+.canvas-new-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  padding: 4px;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-line);
+  border-radius: var(--r-md);
+  box-shadow: 0 12px 34px -18px rgba(23, 24, 26, 0.35);
+}
+.canvas-new-popover button {
+  border: 0;
+  background: transparent;
+  color: var(--pf-ink);
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  cursor: pointer;
+  min-height: 34px;
+}
+.canvas-new-popover button:hover { background: var(--pf-surface-2); }
+
+/* — buttons — */
+.canvas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--pf-ink);
+  color: var(--pf-paper);
+  border-radius: var(--r-full);
+  padding: 10px 16px;
+  font: 600 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+  min-height: 36px;
+}
+.canvas-btn:hover:not(:disabled) { background: #2a2b2e; }
+.canvas-btn.secondary { background: var(--pf-surface); color: var(--pf-ink); border: 1px solid var(--pf-line); }
+.canvas-btn.secondary:hover:not(:disabled) { background: var(--pf-surface-2); }
+.canvas-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* — stage + editor — */
+.canvas-stage {
+  flex: 1;
+  min-height: 200px;
+  padding: 20px;
+  overflow: auto;
+  background: var(--pf-surface);
+}
+.canvas-editor { display: flex; gap: 20px; align-items: flex-start; }
+#canvas-editor { flex: 1; min-width: 0; }
+.canvas-title-input {
+  width: 100%;
+  border: 0;
+  font: 600 18px/1.3 system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--pf-ink);
+  margin-bottom: 8px;
+  background: transparent;
+  min-height: 36px;
+}
+.canvas-title-input:focus { outline: none; }
+.canvas-meta {
+  margin: 0 0 12px;
+  font: 11px/1.4 system-ui, sans-serif;
+  color: var(--pf-ink-3);
+}
+.canvas-body {
+  width: 100%;
+  min-height: 180px;
+  border: 0;
+  resize: vertical;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: var(--pf-ink);
+  background: transparent;
+}
+.canvas-body:focus { outline: none; }
+#canvas-editor[data-artifact-type="doc"] .canvas-body { font-family: system-ui, sans-serif; }
+#canvas-editor[data-artifact-type="code"] .canvas-body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+/* — board — */
+.canvas-board { display: flex; flex-direction: column; gap: 12px; }
+.canvas-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--pf-paper);
+  border: 1px solid var(--pf-line);
+  border-radius: var(--r-md);
+}
+.canvas-board-card input[type="text"] {
+  border: 0;
+  background: transparent;
+  font: 600 13px/1.3 system-ui, sans-serif;
+  color: var(--pf-ink);
+}
+.canvas-board-card input[type="text"]:focus { outline: none; }
+.canvas-board-card textarea {
+  border: 0;
+  background: transparent;
+  font: 13px/1.45 system-ui, sans-serif;
+  color: var(--pf-ink-2);
+  resize: vertical;
+}
+.canvas-board-card textarea:focus { outline: none; }
+.canvas-board-actions { display: flex; justify-content: flex-end; }
+
+/* — sidebar — */
+.canvas-sidebar {
+  flex: 0 0 150px;
+  border-left: 1px solid var(--pf-line);
+  padding-left: 20px;
+}
+.canvas-sidebar-label {
+  margin: 0 0 8px;
+  font: 600 10px/1.4 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pf-ink-3);
+}
+.canvas-artifact-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.canvas-artifact-list button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pf-ink);
+  text-align: left;
+  padding: 8px;
+  font: 500 12px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+.canvas-artifact-list button:hover, .canvas-artifact-list button[aria-current="true"] { background: var(--pf-surface-2); }
+.canvas-artifact-type { display: block; margin-top: 2px; font-size: 10px; color: var(--pf-ink-3); }
+
+/* — narrow canvas: stack the artifact list under the editor — */
+@container (max-width: 560px) {
+  .canvas-editor { flex-direction: column; }
+  .canvas-sidebar { flex: none; border-left: 0; border-top: 1px solid var(--pf-line); padding-left: 0; padding-top: 12px; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 600px) {
+    .canvas-editor { flex-direction: column; }
+    .canvas-sidebar { flex: none; border-left: 0; border-top: 1px solid var(--pf-line); padding-left: 0; padding-top: 12px; }
+  }
+}
+
+/* — short viewports (phone landscape): compact the sheet chrome so the
+     action bar stays inside the height-capped overlay — */
+@media (max-height: 500px) {
+  .artifact-canvas.sheet #canvas-close,
+  .artifact-canvas.sheet .canvas-close { margin-top: 4px; }
+  .artifact-canvas.sheet .canvas-eyebrow { margin-top: 4px; }
+  .artifact-canvas.sheet .canvas-title { margin-top: 2px; }
+  .artifact-canvas.sheet .canvas-lede { display: none; }
+  .artifact-canvas.sheet .canvas-stage { min-height: 80px; padding: 12px 20px; }
+  .artifact-canvas.sheet .canvas-actions { padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* — empty state (honest: shown only when no artifact is open) — */
+.canvas-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 20px 8px;
+  color: var(--pf-ink-2);
+}
+.canvas-empty h3 {
+  margin: 0;
+  font: 600 16px/1.3 system-ui, sans-serif;
+  color: var(--pf-ink);
+  letter-spacing: -0.02em;
+}
+.canvas-empty p { margin: 0; font: 13px/1.45 system-ui, sans-serif; max-width: 36ch; }
+.canvas-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.canvas-sample {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--pf-ink-2);
+  font: 12px/1.5 system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.canvas-sample:hover { color: var(--pf-ink); }
+
+/* — error + loading states (loading reserved for async sources) — */
+.canvas-error, .canvas-loading {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  background: var(--pf-surface-2);
+  border: 1px solid var(--pf-line);
+  border-radius: var(--r-md);
+  font: 13px/1.45 system-ui, sans-serif;
+  color: var(--pf-ink);
+}
+.canvas-error[hidden], .canvas-loading[hidden] { display: none; }
+
+/* — action bar — */
+.canvas-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--pf-line);
+  background: var(--pf-paper);
+}
+.canvas-status { margin: 0 0 0 auto; font: 12px/1.4 system-ui, sans-serif; color: var(--pf-ink-2); }

@@ -1,0 +1,128 @@
+/* First-run boot — one porcelain card over the empty shell.
+   Welcome frame — 544px card, 24px padding,
+   12px radius, hairline rule, dark primary door + outline secondary.
+   While body.face-booting is set, the shell (header controls, greeting,
+   composer) is hidden; removing it fades the shell in over ~260ms. */
+
+.header-actions,
+.main,
+.composer-area {
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* opacity only — visibility:hidden would make the composer unfocusable in
+   the same synchronous turn that releases the boot; inert + pointer-events
+   carry the interaction block. */
+.face-booting .header-actions,
+.face-booting .main,
+.face-booting .composer-area {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--paper, #f7f7f8) 55%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.onboarding-overlay[hidden] { display: none !important; }
+/* The scrim's backdrop-filter blurs whatever it covers. onboarding.js pins
+   overlay.style.top to the header's bottom edge so the wordmark and clock
+   stay crisp above the card instead of frosting under it. */
+
+.onboarding-card {
+  width: min(544px, 100%);
+  background: var(--white, #fff);
+  border: 1px solid var(--line, rgba(23, 24, 26, 0.1));
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 18px 48px rgba(23, 24, 26, 0.14);
+  animation: onboarding-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.onboarding-kicker {
+  margin: 0 0 10px;
+  font: 600 11px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(23, 24, 26, 0.45);
+}
+.onboarding-title {
+  margin: 0 0 6px;
+  font: 600 24px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink, #17181a);
+  letter-spacing: -0.02em;
+}
+.onboarding-sub {
+  margin: 0 0 16px;
+  font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: rgba(23, 24, 26, 0.62);
+}
+.onboarding-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 13.5px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: rgba(23, 24, 26, 0.72);
+}
+.onboarding-points li {
+  position: relative;
+  padding-left: 18px;
+}
+.onboarding-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--irid, rgba(142, 124, 255, 0.88));
+}
+.onboarding-rule {
+  margin: 18px -24px;
+  border-top: 1px solid var(--line, rgba(23, 24, 26, 0.1));
+}
+.onboarding-actions {
+  display: flex;
+  gap: 10px;
+}
+.onboarding-actions .onboarding-door {
+  flex: 0 0 auto;
+}
+.onboarding-fine {
+  margin: 14px 0 0;
+  font: 400 11.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: rgba(23, 24, 26, 0.45);
+}
+
+@keyframes onboarding-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .onboarding-overlay { align-items: flex-end; padding: 0; }
+  .onboarding-card {
+    width: 100%;
+    border-radius: 12px 12px 0 0;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .onboarding-rule { margin: 18px -20px; }
+  .onboarding-actions { flex-direction: column; }
+  .onboarding-actions .onboarding-door { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-actions,
+  .main,
+  .composer-area {
+    transition: none;
+  }
+  .onboarding-card { animation: none; }
+}

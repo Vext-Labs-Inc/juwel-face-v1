@@ -1,0 +1,53 @@
+/* Voice — mic states for the Face composer.
+   Porcelain Futurism tokens; loaded after app.css so these win on the states
+   they name. No emoji, no serif, flat grounds. */
+
+:root {
+  --pf-voice-record: #a8453c;          /* porcelain oxblood — recording */
+  --pf-voice-record-ink: #fdf6f4;
+  --pf-voice-record-ring: rgba(168, 69, 60, 0.28);
+  --pf-voice-processing: #727378;      /* ink-2 — waiting is honest gray */
+  --pf-voice-status: #727378;
+}
+
+/* Recording — the button means it. Red-ish fill + a flat ring pulse.
+   Overrides app.css `.composer .voice-mic[aria-pressed="true"]` on purpose:
+   recording is an active capture state, not a toggled toggle. */
+.composer .voice-mic[data-voice-state="recording"] {
+  background: var(--pf-voice-record);
+  border-color: var(--pf-voice-record);
+  color: var(--pf-voice-record-ink);
+  animation: voice-record-pulse 1.6s ease-out infinite;
+}
+.composer .voice-mic[data-voice-state="recording"]:hover {
+  background: #923b34;
+}
+
+@keyframes voice-record-pulse {
+  0%   { box-shadow: 0 0 0 0 var(--pf-voice-record-ring); }
+  70%  { box-shadow: 0 0 0 7px rgba(168, 69, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 69, 60, 0); }
+}
+
+/* Processing — pressed look retired; an honest busy cursor + muted fill. */
+.composer .voice-mic[data-voice-state="processing"] {
+  background: var(--pf-voice-processing);
+  border-color: var(--pf-voice-processing);
+  color: #f7f7f8;
+  cursor: progress;
+  animation: none;
+}
+
+/* Status line under the composer — injected by voice.js, hidden until spoken. */
+.voice-status {
+  width: 100%;
+  margin: 0 0 5px;
+  text-align: center;
+  color: var(--pf-voice-status);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer .voice-mic[data-voice-state="recording"] { animation: none; box-shadow: 0 0 0 3px var(--pf-voice-record-ring); }
+}

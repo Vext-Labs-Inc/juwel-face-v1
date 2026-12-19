@@ -1,0 +1,123 @@
+/* Face motion kit — the shell's one consolidated motion layer.
+
+   Why a file: the surface CSP is `style-src 'self'` with no 'unsafe-inline',
+   so an inline <style> block in index.html is ignored in production. Motion
+   rules must live in a stylesheet to actually run — the old inline block
+   was dead CSS on the live surface. Component sheets (sheets.css, canvas.css,
+   voice.css, meter.css, first-run.css) keep their own animation; this file
+   holds the shared set.
+
+   Laws (motion spec of the time):
+     · Motion performs: every pattern answers a user or state event.
+     · Bounce is banned: no overshoot cubic-bezier; control points stay in [0,1].
+     · No new color: patterns move geometry and opacity only.
+     · prefers-reduced-motion collapses all of it — §5 neutralizes every rule
+       declared in this file (app.css's global reduce block already does too;
+       this block keeps the file honest on its own).
+
+   Loaded last so equal-specificity rules here win over the component sheets. */
+
+/* §1 — Message enter: one-shot rise+fade on newly appended messages. app.js
+   adds .message-enter only to messages that arrived after the last render,
+   so re-renders and history switches never replay it. */
+@keyframes message-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message-enter { animation: message-enter 120ms ease-out; }
+
+/* §2 — Sheet exit: sheets.js adds .sheet-closing, then hides the sheet ~180ms
+   later (instantly under reduced motion). The matching open direction lives
+   in sheets.css (@keyframes sheet-enter). */
+@keyframes sheet-exit {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to { opacity: 0; transform: translateX(-50%) translateY(8px); }
+}
+#assistant-sheet.sheet-closing { animation: sheet-exit 160ms ease-in forwards; }
+
+/* §3 — History dialog: slide-in on open + the export link styling (moved
+   unchanged from the CSP-dead inline block). */
+@keyframes history-enter {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.history-dialog[open] { animation: history-enter 150ms ease-out; }
+.history-export {
+  margin: 14px 3px 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.history-export:hover { color: var(--ink); }
+.history-export:disabled { opacity: .5; cursor: default; text-decoration: none; }
+
+/* Skeleton rows — shown while the account session list resolves so the
+   dialog never pops empty→full. Opacity pulse only: a gradient sweep is a
+   wash, not porcelain. */
+.history-skeleton { padding: 13px 11px; }
+.history-skeleton .skel-line {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bubble);
+  animation: fm-pulse 1.4s ease-in-out infinite;
+}
+.history-skeleton .skel-line + .skel-line { margin-top: 8px; width: 62%; }
+.history-skeleton:nth-child(2) .skel-line { animation-delay: .15s; }
+.history-skeleton:nth-child(3) .skel-line { animation-delay: .3s; }
+@keyframes fm-pulse {
+  0%, 100% { opacity: .4; }
+  50% { opacity: .9; }
+}
+
+/* §4 — Press feedback: a 3% settle on :active — the standard press verb.
+   Split in two groups so no existing transition is clobbered:
+     · controls that declare no transition get transform only;
+     · controls that already transition other properties get transform merged
+       in (restated, values identical to their source rules). */
+.header-button, .greeting-chip, .icon-button, .history-new, .history-item,
+.voice-mic, .attach-button, .message-action, .history-export,
+.canvas-btn, .canvas-type-tab, .canvas-close, .canvas-sample {
+  transition: transform 120ms ease-out;
+}
+.header-actions [data-sheet] {
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              transform 120ms ease-out;
+}
+.send-button { transition: background .14s ease, transform 120ms ease-out; }
+button.turn-meter {
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              transform 120ms ease-out;
+}
+:is(.header-button, .header-actions [data-sheet], .greeting-chip, .sheet-button,
+    .icon-button, .history-new, .history-item, .voice-mic, .attach-button,
+    .send-button, .message-action, .history-export, .canvas-btn,
+    .canvas-type-tab, .canvas-close, .canvas-sample, button.turn-meter):active {
+  transform: scale(.97);
+}
+
+/* §5 — Reduced motion: every rule in this file collapses. (Component sheets
+   keep their own blocks; app.css additionally collapses * globally.) */
+@media (prefers-reduced-motion: reduce) {
+  .message-enter,
+  #assistant-sheet.sheet-closing,
+  .history-dialog[open],
+  .history-skeleton .skel-line { animation: none; }
+  .header-button, .header-actions [data-sheet], .greeting-chip, .icon-button,
+  .history-new, .history-item, .voice-mic, .attach-button, .message-action,
+  .history-export, .canvas-btn, .canvas-type-tab, .canvas-close,
+  .canvas-sample, .send-button, .sheet-button, button.turn-meter { transition: none; }
+  :is(.header-button, .header-actions [data-sheet], .greeting-chip,
+      .sheet-button, .icon-button, .history-new, .history-item, .voice-mic,
+      .attach-button, .send-button, .message-action, .history-export,
+      .canvas-btn, .canvas-type-tab, .canvas-close, .canvas-sample,
+      button.turn-meter):active { transform: none; }
+}

@@ -1,0 +1,84 @@
+/* JUWEL / Identity — brand motion
+   Idle: steady. Working: diamond 1.2s CW. Intro: 760ms arrive.
+   Reduced motion → Idle only. */
+.juwel-identity {
+  --ji-size: 26px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--ji-size) * 0.808);
+  height: var(--ji-size);
+  flex-shrink: 0;
+  color: #17181A;
+}
+.juwel-identity svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.juwel-identity__diamond {
+  transform-origin: 32.3137px 12.28px;
+  transform-box: view-box;
+}
+.juwel-identity[data-state="working"] .juwel-identity__diamond {
+  animation: juwel-diamond-spin 1.2s linear infinite;
+}
+.juwel-identity[data-intro="1"] {
+  animation: juwel-identity-arrive 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.juwel-identity[data-intro="1"] .juwel-identity__diamond {
+  animation: juwel-diamond-settle 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.greeting .juwel-identity {
+  --ji-size: 30px;
+  margin-bottom: 31px;
+}
+.wordmark .juwel-identity,
+.brand .juwel-identity {
+  --ji-size: 26px;
+}
+.message-assistant .juwel-identity {
+  --ji-size: 19px;
+  margin-top: 4px;
+}
+/* Size carried via data-ji-size (CSP-safe; context rules above take precedence) */
+.juwel-identity[data-ji-size="16"] { --ji-size: 16px; }
+.juwel-identity[data-ji-size="17"] { --ji-size: 17px; }
+.juwel-identity[data-ji-size="19"] { --ji-size: 19px; }
+.juwel-identity[data-ji-size="23"] { --ji-size: 23px; }
+.juwel-identity[data-ji-size="26"] { --ji-size: 26px; }
+.juwel-identity[data-ji-size="30"] { --ji-size: 30px; }
+.juwel-identity[data-ji-size="38"] { --ji-size: 38px; }
+
+@keyframes juwel-diamond-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes juwel-identity-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(0.86); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes juwel-diamond-settle {
+  0% { transform: rotate(-48deg) scale(0.7); opacity: 0; }
+  55% { transform: rotate(12deg) scale(1.05); opacity: 1; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+/* Soft idle shimmer on greeting only (tasteful, not flashy) */
+.greeting .juwel-identity[data-state="idle"]:not([data-intro="1"]) svg {
+  animation: juwel-idle-breathe 4.8s ease-in-out infinite;
+}
+@keyframes juwel-idle-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juwel-identity[data-state="working"] .juwel-identity__diamond,
+  .juwel-identity[data-intro="1"],
+  .juwel-identity[data-intro="1"] .juwel-identity__diamond,
+  .greeting .juwel-identity[data-state="idle"] svg {
+    animation: none !important;
+  }
+}

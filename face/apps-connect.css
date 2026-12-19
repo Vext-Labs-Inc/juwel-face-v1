@@ -1,0 +1,76 @@
+/* Apps connect — honest states (Porcelain Futurism tokens, see sheets.css).
+   Styles only the states apps-connect.js renders;
+   base chrome (.connect-flow, .status-pill, .connect-badge) stays in sheets.css. */
+
+/* The unavailable state is deliberately neutral — never the connected green. */
+.status-pill[data-status="unavailable"] {
+  background: var(--pf-surface-2);
+  color: var(--pf-ink-2);
+  border: 1px dashed var(--pf-line);
+}
+.status-pill[data-status="not_connected"] {
+  background: var(--pf-surface-2);
+  color: var(--pf-ink-3);
+}
+
+/* Honest attempt outcome card inside .connect-flow. */
+.connect-result {
+  border: 1px dashed var(--pf-line);
+  border-radius: var(--r-md);
+  background: var(--pf-paper);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.connect-result[data-result="unavailable"] {
+  border-color: rgba(23, 24, 26, 0.18);
+}
+.connect-result strong {
+  font: 600 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--pf-ink);
+}
+.connect-result p {
+  margin: 0;
+  font: 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--pf-ink-2);
+}
+
+/* Live check progress. */
+.connect-progress {
+  margin: 0;
+  font: 500 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--pf-ink-2);
+}
+.connect-progress::after {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: var(--r-full);
+  border: 2px solid var(--pf-line);
+  border-top-color: var(--pf-topaz);
+  animation: apps-connect-spin 0.9s linear infinite;
+  vertical-align: -1px;
+}
+@keyframes apps-connect-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-progress::after { animation: none; }
+}
+
+/* Action row inside the flow panel. */
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* State marker on the flow root for debugging/audit — visually neutral. */
+.connect-flow[data-connect-state="connected"] .connect-badge {
+  background: #e8f6ee;
+  color: #1a6b3c;
+}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>JUWEL · Chief of Life</title>
+  <!-- Tab icons: the canon Crystal Mind Glyph (official mark, crown fill, no eyes under 40 px), PNG first for Safari. -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/crystal/icons/fav-idle-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/crystal/icons/fav-idle-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/crystal/icons/fav-idle-64.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/crystal/icons/fav-idle.svg">
+  <link rel="apple-touch-icon" href="/assets/crystal/icons/apple-touch-icon-180.png">
+  <link rel="stylesheet" href="/face/app.css">
+  <link rel="stylesheet" href="/face/sheets.css">
+  <link rel="stylesheet" href="/face/apps-connect.css">
+  <link rel="stylesheet" href="/face/canvas.css">
+  <link rel="stylesheet" href="/face/first-run.css">
+  <link rel="stylesheet" href="/face/juwel-identity.css">
+  <link rel="stylesheet" href="/face/onboarding.css">
+  <link rel="stylesheet" href="/face/meter.css">
+  <link rel="stylesheet" href="/face/voice.css">
+  <link rel="stylesheet" href="/face/motion.css">
+  <script src="/face/markdown.js" defer></script>
+  <script src="/face/app.js" defer></script>
+  <script src="/face/apps-connect.js" defer></script>
+  <script src="/face/upgrade-return.js" defer></script>
+  <script src="/face/sheets.js" defer></script>
+  <script src="/face/first-run.js" defer></script>
+  <script src="/face/juwel-identity.js" defer></script>
+  <script src="/face/onboarding.js" defer></script>
+  <script src="/face/canvas.js" defer></script>
+  <script src="/face/meter.js" defer></script>
+  <script src="/face/voice.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#message">Skip to conversation</a>
+  <div class="app">
+    <header class="header psh-top" data-face="porcelain-38-2">
+      <div class="wordmark"><img src="/face/assets/juwel-symbol.svg" width="26" height="26" alt=""><span class="brand-name">JUWEL</span><span class="brand-description">Chief of Life</span></div>
+      <nav class="header-actions" aria-label="Account">
+        <button type="button" class="header-button" id="login-button">Log in</button>
+        <button type="button" class="header-button" id="account-button" data-sheet="settings" aria-expanded="false" aria-controls="assistant-sheet" hidden></button>
+        <div class="header-overflow" id="psh-overflow">
+          <button type="button" class="header-button overflow-trigger" id="overflow-button" data-psh="overflow" aria-haspopup="menu" aria-expanded="false" aria-controls="overflow-menu" title="More" aria-label="More">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+          </button>
+          <div id="overflow-menu" class="overflow-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="overflow-new" data-overflow-action="new">New conversation</button>
+            <button type="button" role="menuitem" id="overflow-history" data-overflow-action="history">History</button>
+            <button type="button" role="menuitem" id="overflow-canvas" data-overflow-action="canvas" data-canvas-toggle aria-controls="artifact-canvas">Canvas</button>
+            <button type="button" role="menuitem" id="overflow-settings" data-overflow-action="settings" data-sheet="settings" aria-controls="assistant-sheet">Settings</button>
+</div>
+        </div>
+      </nav>
+    </header>
+    <main id="main" class="main">
+      <div class="conversation-column">
+                        <section id="greeting" class="greeting" aria-label="Welcome">
+          <img src="/face/assets/juwel-symbol.svg" alt="" width="30" height="30">
+          <h1>Hi.<br>What’s on your mind?</h1>
+          <p class="home-value">Pro $20/mo · or $200/yr</p>
+          <div class="greeting-rail" role="group" aria-label="Talk and Pricing">
+            <button type="button" class="greeting-chip" id="home-talk" data-focus-composer>Talk</button>
+            <button type="button" class="greeting-chip" id="home-pricing" data-sheet="upgrade">Pricing</button>
+          </div>
+          <div class="greeting-starters" role="group" aria-label="Starter prompts">
+            <button type="button" class="greeting-chip" data-starter="Draft a reply to Sam">Draft a reply</button>
+            <button type="button" class="greeting-chip" data-starter="Help me see my week clearly">See my week</button>
+            <button type="button" class="greeting-chip" data-starter="Help me triage what matters in my inbox">Inbox triage</button>
+          </div>
+          <section id="pro-upgrade" class="sheet-row sheet-form" aria-labelledby="pro-offer-title">
+            <div class="row-copy">
+              <strong id="pro-offer-title">Pro · $20/mo</strong>
+              <p>Expanded JUWEL use via Stripe Checkout. $20/month — or $200/year. Manage or cancel anytime in Customer Portal.</p>
+            </div>
+            <div class="row-actions">
+              <form method="post" action="/api/checkout?plan=pro_monthly&amp;return=%2F" style="display:inline;margin:0;">
+                <button type="submit" class="sheet-button" data-agent="face.pro-upgrade">Start Pro · $20/mo</button>
+              </form>
+              <form method="post" action="/api/billing-portal?return=%2F" id="home-portal-form" hidden style="display:none;margin:0;">
+                <button type="submit" class="sheet-button secondary" data-agent="face.billing-portal">Customer Portal</button>
+              </form>
+            </div>
+          </section>
+        </section>
+        <section id="conversation" class="conversation" aria-label="Conversation with JUWEL" hidden></section>
+        <div id="request-note" class="request-note" hidden></div>
+        <section id="assistant-sheet" class="assistant-sheet" role="dialog" aria-labelledby="sheet-heading" hidden>
+          <div class="sheet-head">
+            <div>
+              <p class="sheet-eyebrow">Chief of Life</p>
+              <h2 id="sheet-heading" tabindex="-1"></h2>
+            </div>
+            <button type="button" id="sheet-close" class="icon-button" aria-label="Close sheet">Close</button>
+          </div>
+          <div id="sheet-body" class="sheet-body"></div>
+          <p id="sheet-status" class="sheet-status" role="status"></p>
+        </section>
+      </div>
+
+      <aside id="artifact-canvas" class="artifact-canvas split" hidden aria-label="Artifact canvas">
+        <button type="button" id="canvas-close" class="canvas-close" aria-label="Close canvas">Close</button>
+        <p class="canvas-eyebrow">Canvas · this device</p>
+        <h2 class="canvas-title">Artifacts</h2>
+        <p class="canvas-lede">Create and edit docs, code, and boards beside chat.</p>
+        <div class="canvas-toolbar">
+          <div class="canvas-type-tabs" role="tablist" aria-label="Artifact type">
+            <button type="button" class="canvas-type-tab" role="tab" data-type="doc" aria-selected="false">Doc</button>
+            <button type="button" class="canvas-type-tab" role="tab" data-type="code" aria-selected="false">Code</button>
+            <button type="button" class="canvas-type-tab" role="tab" data-type="board" aria-selected="false">Board</button>
+          </div>
+          <div class="canvas-new-menu">
+            <button type="button" class="canvas-btn" data-canvas-new aria-haspopup="menu" aria-expanded="false" aria-controls="canvas-new-menu">New artifact</button>
+            <div id="canvas-new-menu" class="canvas-new-popover" role="menu" aria-label="Create artifact" hidden>
+              <button type="button" role="menuitem" data-create-type="doc">Doc</button>
+              <button type="button" role="menuitem" data-create-type="code">Code</button>
+              <button type="button" role="menuitem" data-create-type="board">Board</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-stage">
+          <p id="canvas-error" class="canvas-error" role="alert" hidden></p>
+          <div id="canvas-empty" class="canvas-empty">
+            <h3>Start an artifact</h3>
+            <p>Docs, code, and boards live here. Create one to begin.</p>
+            <div class="canvas-empty-actions">
+              <button type="button" class="canvas-btn" data-create-type="doc">New doc</button>
+              <button type="button" class="canvas-btn secondary" data-create-type="code">New code</button>
+              <button type="button" class="canvas-btn secondary" data-create-type="board">New board</button>
+            </div>
+            <button type="button" class="canvas-sample" data-sample-note>Open a sample note</button>
+          </div>
+          <div id="canvas-stage" class="canvas-editor" hidden data-artifact-type="doc">
+            <div id="canvas-editor">
+              <input id="canvas-title-input" class="canvas-title-input" type="text" aria-label="Artifact title" placeholder="Title">
+              <p id="canvas-meta" class="canvas-meta">Doc · this device</p>
+              <textarea id="canvas-body" class="canvas-body" aria-label="Artifact body" placeholder="Write here"></textarea>
+              <div id="canvas-board" class="canvas-board" hidden></div>
+            </div>
+            <aside class="canvas-sidebar" aria-label="Open artifacts">
+              <p class="canvas-sidebar-label">Open</p>
+              <ul id="canvas-artifact-list" class="canvas-artifact-list"></ul>
+            </aside>
+          </div>
+        </div>
+        <div class="canvas-actions">
+          <button type="button" class="canvas-btn" data-canvas-use disabled>Use in chat</button>
+          <button type="button" class="canvas-btn secondary" data-canvas-close>Close</button>
+          <p id="canvas-status" class="canvas-status" role="status"></p>
+        </div>
+      </aside>
+    </main>
+    <footer class="composer-area">
+      <div class="composer-column">
+        <div class="composer-primary" aria-label="Primary actions">
+          <form method="post" action="/api/checkout?plan=pro_monthly&amp;return=%2F" class="composer-upgrade-form" style="display:inline;margin:0;">
+            <button type="submit" class="composer-chip" id="upgrade-button">Upgrade</button>
+          </form>
+          <!-- New / History live in psh-overflow (one Upgrade near the composer only) -->
+          <button type="button" id="new-conversation" hidden disabled aria-hidden="true" tabindex="-1">New</button>
+          <button type="button" id="history-open" hidden disabled aria-hidden="true" tabindex="-1">History</button>
+        </div>
+        <form id="composer" class="composer psh-composer">
+          <label for="message" class="sr-only">Your message to JUWEL</label>
+          <input type="file" id="attach-input" accept=".txt,.text,.md,.markdown,.csv,.tsv,.json,.jsonl,.log,.xml,.yaml,.yml,.toml,.ini,.cfg,.conf,.diff,.patch,text/*" hidden>
+          <button type="button" id="attach-button" class="attach-button" aria-label="Attach a text file" title="Attach a text file — its text is added to your message">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57a4 4 0 1 1 5.66 5.66l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <textarea id="message" rows="1" maxlength="6000" placeholder="Tell me what’s on your mind" autocomplete="off" enterkeyhint="send"></textarea>
+          <button type="button" id="voice-mic" class="voice-mic" data-voice="ptt" aria-label="Hold to talk" aria-pressed="false" title="Juwel Voice">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3M9 20h6"/></svg>
+          </button>
+          <button id="send" class="send-button" type="submit" aria-label="Send message" disabled><svg id="send-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg id="stop-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="7" y="7" width="10" height="10" rx="1"/></svg><span id="send-label" class="send-label" hidden>Stop</span></button>
+        </form>
+        <div class="composer-underneath"><p id="storage-notice" hidden></p></div>
+      </div>
+    </footer>
+  </div>
+  <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-header"><h2 id="history-title">Your conversations</h2><button id="history-close" class="icon-button" type="button" aria-label="Close conversations"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M7 17 17 7"/></svg></button></div>
+    <button id="history-new" class="history-new" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New conversation</button>
+    <div id="history-list" class="history-list"></div>
+    <button id="history-export" class="history-export" type="button">Download current chat as Markdown</button>
+    <p class="history-footnote" id="history-footnote">Saved in this browser.</p>
+  </dialog>
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+    <div class="dialog-header"><h2 id="about-title">About this conversation</h2><button id="about-close" class="icon-button" type="button" aria-label="Close about"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M7 17 17 7"/></svg></button></div>
+    <div class="about-content"><p id="connection-detail">Checking the conversation connection.</p><p id="provider-detail" hidden></p><p>Conversation history is saved in this browser so you can return to it here.</p><p id="storage-detail" hidden></p><button id="connection-retry" class="text-button" type="button" hidden>Reconnect</button></div>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

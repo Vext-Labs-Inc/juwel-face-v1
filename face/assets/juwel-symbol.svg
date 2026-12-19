@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="JUWEL">
+  <title>JUWEL — porcelain mark</title>
+  <!-- Canon flat-top hexagon (assets/juwel-mark-porcelain.svg lineage, Porcelain
+       Futurism v5). Replaces the retired entity symbol in this vendored surface. -->
+  <defs>
+    <linearGradient id="jm-irid" x1="0" y1="0.41" x2="1" y2="0.59">
+      <stop offset="0%" stop-color="#8E7CFF"/><stop offset="24%" stop-color="#8E7CFF"/>
+      <stop offset="50%" stop-color="#4EC8F0"/>
+      <stop offset="76%" stop-color="#FFB88C"/><stop offset="100%" stop-color="#FFB88C"/>
+    </linearGradient>
+  </defs>
+  <path d="M6.6 2.4 L17.4 2.4 L22.8 12 L17.4 21.6 L6.6 21.6 L1.2 12 Z" fill="url(#jm-irid)"/>
+</svg>
